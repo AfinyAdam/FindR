@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Bell, X } from 'lucide-react';
 
-export default function OwnerHeader({ onSearch }) {
+export default function AdminHeader({ onSearch = () => {}, value }) {
   const [open, setOpen] = useState(false);
 
   const notifications = [
@@ -21,6 +21,7 @@ export default function OwnerHeader({ onSearch }) {
         <input
           type="text"
           placeholder="Search..."
+          value={value}
           className="bg-transparent outline-none px-2 w-full text-gray-500"
           onChange={(e) => onSearch(e.target.value)}
         />

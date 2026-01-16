@@ -1,5 +1,6 @@
 'use client';
 import React, { useMemo, useState, useCallback } from 'react';
+import AdminHeader from '@/components/AdminHeader';
 
 // Constants for better maintainability
 const STATUS = {
@@ -27,6 +28,9 @@ export default function OwnerDashboardPage() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [createForm, setCreateForm] = useState({ name: '', email: '', status: STATUS.ACTIVE, rooms: 0 });
   const [filter, setFilter] = useState({ status: STATUS.ALL });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({ id: null, name: '', email: '', status: STATUS.ACTIVE, rooms: 0 });
 
   // Memoized statistics
   const stats = useMemo(() => {
@@ -39,8 +43,12 @@ export default function OwnerDashboardPage() {
 
   // Filtered owners
   const visibleOwners = useMemo(() => {
-    return owners.filter(o => filter.status === STATUS.ALL || o.status === filter.status);
-  }, [owners, filter.status]);
+    return owners.filter(o => 
+      (filter.status === STATUS.ALL || o.status === filter.status) &&
+      (o.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+       o.email.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  }, [owners, filter.status, searchQuery]);
 
   // Handlers
   const handleOpenCreate = useCallback(() => {
@@ -79,6 +87,20 @@ export default function OwnerDashboardPage() {
     setCreateForm(prev => ({ ...prev, [field]: value }));
   }, []);
 
+  const handleOpenEdit = useCallback((owner) => {
+    setEditForm({ id: owner.id, name: owner.name, email: owner.email, status: owner.status, rooms: owner.rooms });
+    setIsEditOpen(true);
+  }, []);
+
+  const handleEditFormChange = useCallback((field, value) => {
+    setEditForm(prev => ({ ...prev, [field]: value }));
+  }, []);
+
+  const handleSaveEdit = useCallback(() => {
+    setOwners(prev => prev.map(o => o.id === editForm.id ? { ...o, name: editForm.name, email: editForm.email, status: editForm.status, rooms: editForm.rooms } : o));
+    setIsEditOpen(false);
+  }, [editForm]);
+
   // Render helpers
   const renderStatusBadge = (status) => {
     const color = status === STATUS.ACTIVE ? 'bg-green-100 text-green-800' :
@@ -88,6 +110,13 @@ export default function OwnerDashboardPage() {
 
   const renderActionButtons = (owner) => (
     <div className="flex gap-2">
+      <button
+        onClick={() => handleOpenEdit(owner)}
+        className="flex items-center gap-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
+      >
+        <i className="fas fa-edit"></i>
+        <span>Edit</span>
+      </button>
       {owner.status === STATUS.INACTIVE && (
         <button
           onClick={() => handleOwnerAction(ACTION_TYPES.ACTIVATE, owner.id)}
@@ -118,6 +147,7 @@ export default function OwnerDashboardPage() {
 
   return (
     <div className="space-y-6 text-gray-800">
+      <AdminHeader onSearch={setSearchQuery} value={searchQuery} />
       {/* Header */}
       <div className="dashboard-header">
         <h1 className="text-2xl font-semibold">Owner Dashboard</h1>
@@ -281,6 +311,56 @@ export default function OwnerDashboardPage() {
               </button>
               <button className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200" onClick={handleSaveCreate}>
                 Create
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Edit Modal */}
+      {isEditOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="text-lg font-semibold">Edit Owner</div>
+
+            <input
+              type="text"
+              value={editForm.name}
+              onChange={e => handleEditFormChange('name', e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              placeholder="Name"
+              autoFocus
+            />
+            <input
+              type="email"
+              value={editForm.email}
+              onChange={e => handleEditFormChange('email', e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              placeholder="Email"
+            />
+            <select
+              value={editForm.status}
+              onChange={e => handleEditFormChange('status', e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            >
+              <option value={STATUS.ACTIVE}>Active</option>
+              <option value={STATUS.INACTIVE}>Inactive</option>
+            </select>
+            <input
+              type="number"
+              value={editForm.rooms}
+              onChange={e => handleEditFormChange('rooms', Math.max(0, Number(e.target.value) || 0))}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              placeholder="Rooms"
+              min={0}
+            />
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-200" onClick={() => setIsEditOpen(false)}>
+                Cancel
+              </button>
+              <button className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200" onClick={handleSaveEdit}>
+                Save
               </button>
             </div>
           </div>

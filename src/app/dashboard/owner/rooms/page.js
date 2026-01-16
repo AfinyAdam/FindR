@@ -12,6 +12,12 @@ export default function RoomsPage() {
   const [activeTab, setActiveTab] = useState("rooms");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [roomsList, setRoomsList] = useState(initialRooms);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredRooms = roomsList.filter(room => 
+    room.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    room.location.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   // Delete states
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -192,7 +198,7 @@ export default function RoomsPage() {
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-y-auto">
         {/* Header */}
-        <OwnerHeader />
+        <OwnerHeader onSearch={setSearchQuery} />
 
         {/* Page content */}
         <main className="p-6 flex-1 overflow-y-auto bg-gray-50 relative">
@@ -277,7 +283,7 @@ export default function RoomsPage() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {roomsList.map((room, idx) => (
+                {filteredRooms.map((room, idx) => (
                   <tr key={room.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{idx + 1}</td>
                     <td className="px-6 py-4">

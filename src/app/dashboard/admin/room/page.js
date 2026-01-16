@@ -1,5 +1,6 @@
 'use client';
 import React, { useMemo, useState } from 'react';
+import AdminHeader from '@/components/AdminHeader';
 
 export default function RoomDashboardPage() {
   const [rooms, setRooms] = useState([
@@ -14,6 +15,7 @@ export default function RoomDashboardPage() {
   const [createForm, setCreateForm] = useState({ title: '', owner: '', status: 'active', price: 0 });
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState({ status: 'all' });
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Stats
   const stats = useMemo(() => {
@@ -24,7 +26,11 @@ export default function RoomDashboardPage() {
   }, [rooms]);
 
   // Filtered rooms
-  const visibleRooms = rooms.filter(r => filter.status === 'all' || r.status === filter.status);
+  const visibleRooms = rooms.filter(r => 
+    (filter.status === 'all' || r.status === filter.status) &&
+    (r.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+     r.owner.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
 
   // Handlers
   const openCreate = () => {
@@ -82,6 +88,7 @@ export default function RoomDashboardPage() {
 
   return (
     <div className="space-y-6 text-gray-800">
+      <AdminHeader onSearch={setSearchQuery} value={searchQuery} />
       {/* Header */}
       <div className="dashboard-header">
         <h1 className="text-2xl font-semibold">Room Dashboard</h1>

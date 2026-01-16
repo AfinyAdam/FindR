@@ -3,7 +3,7 @@
 import React from 'react';
 import { Bell, Search } from 'lucide-react';
 
-export default function OwnerHeader({ onSearch }) {
+export default function OwnerHeader({ onSearch = () => {}, value }) {
   return (
     <header className="w-full bg-white shadow-sm py-3 px-6 flex items-center justify-between">
       
@@ -13,6 +13,7 @@ export default function OwnerHeader({ onSearch }) {
         <input
           type="text"
           placeholder="Search..."
+          value={value}
           className="bg-transparent outline-none px-2 w-full text-gray-500"
           onChange={(e) => onSearch(e.target.value)}
         />

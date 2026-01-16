@@ -197,7 +197,7 @@ export default function MessagesPage() {
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <OwnerHeader />
+        <OwnerHeader onSearch={setSearchQuery} value={searchQuery} />
 
         {/* Page content */}
         <main className="flex-1 overflow-hidden">

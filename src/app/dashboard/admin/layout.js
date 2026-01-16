@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import AdminSidebar from '@/components/AdminSidebar';
-import AdminHeaderSimple from '@/components/AdminHeader';
 
 export default function AdminLayout({ children }) {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -17,7 +16,6 @@ export default function AdminLayout({ children }) {
         onToggleCollapse={() => setCollapsed(!collapsed)}
       />
       <div className="flex-1">
-        <AdminHeaderSimple onSearch={() => {}} />
         <div className="p-6">{children}</div>
       </div>
     </div>

@@ -33,6 +33,13 @@ export default function OwnerNotificationsPage() {
   ]);
 
   const [selected, setSelected] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredNotifications = notifications.filter(n => 
+    n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (n.message && n.message.toLowerCase().includes(searchQuery.toLowerCase())) ||
+    (n.user && n.user.name.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
 
   const handleSelect = (n) => {
     setSelected(n);
@@ -53,7 +60,7 @@ export default function OwnerNotificationsPage() {
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <OwnerHeader />
+        <OwnerHeader onSearch={setSearchQuery} />
         <main className="flex-1 overflow-y-auto p-6">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
@@ -69,7 +76,7 @@ export default function OwnerNotificationsPage() {
                 </span>
               </div>
               <div className="space-y-3">
-                {notifications.map(n => (
+                {filteredNotifications.map(n => (
                   <button
                     key={n.id}
                     onClick={() => handleSelect(n)}

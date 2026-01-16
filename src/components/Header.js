@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { FiUser, FiMenu, FiX, FiSearch, FiBell, FiMessageCircle } from "react-icons/fi";
 import { useUser } from "@/context/UserContext";
 
@@ -15,10 +16,9 @@ export default function Header() {
   const [sticky, setSticky] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [messagesCount, setMessagesCount] = useState(0); // mock messages count
-  const [notifications, setNotifications] = useState([]); // mock notifications
   const [showNotifications, setShowNotifications] = useState(false);
   const { user, setUser } = useUser();
+  const router = useRouter();
 
   // Sticky header on scroll
   useEffect(() => {
@@ -26,21 +26,6 @@ export default function Header() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  // Frontend-only: Mock messages and notifications
-  useEffect(() => {
-    if (user) {
-      // You can adjust these numbers for demo
-      setMessagesCount(3);
-      setNotifications([
-        { message: "Your request has been approved" },
-        { message: "New room available in Chamkarmon" },
-      ]);
-    } else {
-      setMessagesCount(0);
-      setNotifications([]);
-    }
-  }, [user]);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -52,6 +37,24 @@ export default function Header() {
     if (!user?.avatar) return "/users/default-avatar.svg";
     return user.avatar.startsWith("/") ? user.avatar : user.avatar;
   })();
+
+  const messagesCount = user ? 3 : 0;
+  const notifications = user
+    ? [
+        { message: "Your request has been approved" },
+        { message: "New room available in Chamkarmon" },
+      ]
+    : [];
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const term = searchTerm.trim();
+      if (term) {
+        router.push(`/dashboard/user/rooms?search=${encodeURIComponent(term)}`);
+      }
+    }
+  };
 
   return (
     <header
@@ -75,9 +78,10 @@ export default function Header() {
             <FiSearch className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-500" />
             <input
               type="text"
-              placeholder="Search users..."
+              placeholder="Search rooms..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               className="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -162,9 +166,10 @@ export default function Header() {
           <div className="mb-4 relative">
             <input
               type="text"
-              placeholder="Search users..."
+              placeholder="Search rooms..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               className="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 bg-gray-100 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
